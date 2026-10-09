@@ -42,3 +42,29 @@ func TestFromStream_NumbersMatchPropertyTypes(t *testing.T) {
 		t.Errorf("expected $basetexture models/foo, got %q", props.BaseTexture)
 	}
 }
+
+func TestFromStream_BlendedBumpmaps(t *testing.T) {
+	material := `"WorldVertexTransition"
+{
+	"$basetexture" "de_dust/groundsand03"
+	"$bumpmap" "de_dust/groundsand03_normal"
+	"$basetexture2" "de_dust/groundsand_path"
+	"$bumpmap2" "de_dust/groundsand_path_normal"
+	"$ssbump" 1
+}`
+	mat, err := FromStream(strings.NewReader(material), NewProperties())
+	if err != nil {
+		t.Fatal(err)
+	}
+	props := mat.(*Properties)
+
+	if props.Bumpmap != "de_dust/groundsand03_normal" {
+		t.Errorf("expected $bumpmap de_dust/groundsand03_normal, got %q", props.Bumpmap)
+	}
+	if props.Bumpmap2 != "de_dust/groundsand_path_normal" {
+		t.Errorf("expected $bumpmap2 de_dust/groundsand_path_normal, got %q", props.Bumpmap2)
+	}
+	if props.SSBump != "1" {
+		t.Errorf("expected $ssbump %q, got %q", "1", props.SSBump)
+	}
+}

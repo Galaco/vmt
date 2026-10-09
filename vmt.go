@@ -32,6 +32,7 @@ type Properties struct {
 
 	// Lighting
 	Bumpmap          string `vmt:"$bumpmap"`
+	Bumpmap2         string `vmt:"$bumpmap2"`
 	SSBump           string `vmt:"$ssbump"`
 	ParallaxMap      string `vmt:"$parallaxmap"`
 	Selfillum        int    `vmt:"$selfillum"`
