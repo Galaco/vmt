@@ -58,6 +58,9 @@ func TestFromStream_BlendedBumpmaps(t *testing.T) {
 	}
 	props := mat.(*Properties)
 
+	if props.ShaderName != "WorldVertexTransition" {
+		t.Errorf("expected shader WorldVertexTransition, got %q", props.ShaderName)
+	}
 	if props.Bumpmap != "de_dust/groundsand03_normal" {
 		t.Errorf("expected $bumpmap de_dust/groundsand03_normal, got %q", props.Bumpmap)
 	}

@@ -35,7 +35,8 @@ func unmarshalKeyvalues(kvs *keyvalues.KeyValue, definition Material) (mat Mater
 	if err != nil {
 		return nil, err
 	}
-	fastMap["__SHADER_NAME__"] = keyvalues.NewKeyValuePair("__SHADER_NAME__", root.Key(), keyvalues.ValueString)
+	// Properties are looked up by their lower case tag
+	fastMap[strings.ToLower("__SHADER_NAME__")] = keyvalues.NewKeyValuePair("__SHADER_NAME__", root.Key(), keyvalues.ValueString)
 
 	for i := 0; i < valueType.NumField(); i++ {
 		tag, ok := defType.Field(i).Tag.Lookup("vmt")
