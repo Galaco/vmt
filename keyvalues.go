@@ -2,6 +2,7 @@ package vmt
 
 import (
 	"reflect"
+	"strconv"
 	"strings"
 
 	keyvalues "github.com/galaco/KeyValues"
@@ -44,25 +45,23 @@ func unmarshalKeyvalues(kvs *keyvalues.KeyValue, definition Material) (mat Mater
 		if kv, ok := fastMap[strings.ToLower(tag)]; ok {
 			switch kv.Type() {
 			case keyvalues.ValueInt, keyvalues.ValueFloat:
-				{
-					switch valueType.Field(i).Interface().(type) {
-					case int:
-						if kv.Type() == keyvalues.ValueFloat {
-							val, _ := kv.AsInt()
-							valueType.Field(i).SetInt(int64(val))
-							continue
-						}
-						val, _ := kv.AsInt()
-						valueType.Field(i).SetInt(int64(val))
-					case float32, float64:
-						if kv.Type() == keyvalues.ValueInt {
-							val, _ := kv.AsFloat()
-							valueType.Field(i).SetFloat(float64(val))
-							continue
-						}
-						val, _ := kv.AsFloat()
-						valueType.Field(i).SetFloat(float64(val))
-					}
+				// A number may be written with or without a decimal point, whatever type the property is.
+				// Read it as the type it was written as, then store it as the property's type.
+				number, text := 0.0, ""
+				if kv.Type() == keyvalues.ValueInt {
+					val, _ := kv.AsInt()
+					number, text = float64(val), strconv.Itoa(int(val))
+				} else {
+					val, _ := kv.AsFloat()
+					number, text = float64(val), strconv.FormatFloat(float64(val), 'f', -1, 32)
+				}
+				switch valueType.Field(i).Kind() {
+				case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+					valueType.Field(i).SetInt(int64(number))
+				case reflect.Float32, reflect.Float64:
+					valueType.Field(i).SetFloat(number)
+				case reflect.String:
+					valueType.Field(i).SetString(text)
 				}
 			case keyvalues.ValueString:
 				val, _ := kv.AsString()
