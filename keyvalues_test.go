@@ -13,6 +13,7 @@ func TestFromStream_NumbersMatchPropertyTypes(t *testing.T) {
 	"$alpha" "1"
 	"$nocull" 1
 	"$alphatest" "1"
+	"$alphatestreference" ".3"
 }`
 	mat, err := FromStream(strings.NewReader(material), NewProperties())
 	if err != nil {
@@ -33,6 +34,9 @@ func TestFromStream_NumbersMatchPropertyTypes(t *testing.T) {
 	}
 	if props.AlphaTest != "1" {
 		t.Errorf("expected $alphatest %q, got %q", "1", props.AlphaTest)
+	}
+	if props.AlphaTestReference != 0.3 {
+		t.Errorf("expected $alphatestreference 0.3, got %v", props.AlphaTestReference)
 	}
 	if props.BaseTexture != "models/foo" {
 		t.Errorf("expected $basetexture models/foo, got %q", props.BaseTexture)

@@ -24,6 +24,7 @@ type Properties struct {
 	// Transparency
 	Alpha                float32 `vmt:"$alpha"`
 	AlphaTest            string  `vmt:"$alphatest"`
+	AlphaTestReference   float32 `vmt:"$alphatestreference"`
 	BlendModulateTexture string  `vmt:"$blendmodulatetexture"`
 	DistanceAlpha        string  `vmt:"$distancealpha"`
 	NoCull               string  `vmt:"$nocull"`
