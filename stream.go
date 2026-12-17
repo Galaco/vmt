@@ -3,7 +3,7 @@ package vmt
 import (
 	"io"
 
-	keyvalues "github.com/galaco/KeyValues"
+	keyvalues "github.com/galaco/KeyValues/v2"
 )
 
 // FromStream builds a material from a data stream.
@@ -20,8 +20,9 @@ func FromStream(stream io.Reader, definition Material) (Material, error) {
 }
 
 func keyValuesFromStream(stream io.Reader) (*keyvalues.KeyValue, error) {
-	reader := keyvalues.NewReader(stream)
-	kvs, err := reader.Read()
-
-	return &kvs, err
+	doc, err := keyvalues.NewReader(stream).Read()
+	if err != nil {
+		return nil, err
+	}
+	return materialRoot(doc)
 }
