@@ -38,7 +38,8 @@ result := vmt.NewProperties()
 mat,err := vmt.FromStream(stream, result)
 ```
 
-##### From existing github.com/galaco/keyvalues
+##### From existing github.com/galaco/KeyValues/v2
+`kv` may be the document returned by `keyvalues.Reader.Read`, or the material's root block.
 ```go
 var kv *keyvalues.KeyValue // create this elsewhere
 result := vmt.NewProperties()

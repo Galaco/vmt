@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	keyvalues "github.com/galaco/KeyValues"
+	keyvalues "github.com/galaco/KeyValues/v2"
 )
 
 const (
@@ -75,11 +75,11 @@ func mergeIncludedVmtRecursive(base *keyvalues.KeyValue, includePath string, fs 
 		newIncludePath, _ := include.AsString()
 		if newIncludePath == includePath {
 			err = result.RemoveChild("include")
-			return &result, err
+			return result, err
 		}
-		return mergeIncludedVmtRecursive(&result, newIncludePath, fs)
+		return mergeIncludedVmtRecursive(result, newIncludePath, fs)
 	}
-	return &result, nil
+	return result, nil
 }
 
 // ReadKeyValues loads a keyvalues file.
@@ -91,8 +91,5 @@ func readKeyValuesFromFilesystem(filePath string, fs virtualFilesystem) (*keyval
 		return nil, err
 	}
 
-	reader := keyvalues.NewReader(stream)
-	kvs, err := reader.Read()
-
-	return &kvs, err
+	return keyValuesFromStream(stream)
 }

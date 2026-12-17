@@ -1,8 +1,13 @@
 package vmt
 
 import (
+	"errors"
+	"fmt"
+	"io"
 	"strings"
 	"testing"
+
+	keyvalues "github.com/galaco/KeyValues/v2"
 )
 
 func TestFromStream_NumbersMatchPropertyTypes(t *testing.T) {
@@ -69,5 +74,110 @@ func TestFromStream_BlendedBumpmaps(t *testing.T) {
 	}
 	if props.SSBump != "1" {
 		t.Errorf("expected $ssbump %q, got %q", "1", props.SSBump)
+	}
+}
+
+func TestFromStream_DecimalWrittenForStringProperty(t *testing.T) {
+	material := `"LightmappedGeneric"
+{
+	"$nocull" "1.0"
+	"$selfillum" "1.0"
+	"$alphatestreference" "1"
+	"Proxies"
+	{
+		"AnimatedTexture" { "animatedtextureframenumvar" "$frame" }
+	}
+}`
+	mat, err := FromStream(strings.NewReader(material), NewProperties())
+	if err != nil {
+		t.Fatal(err)
+	}
+	props := mat.(*Properties)
+	// Numbers are normalised, so "1.0" reads the same as "1" for flag properties.
+	if props.NoCull != "1" {
+		t.Errorf("expected $nocull %q, got %q", "1", props.NoCull)
+	}
+	if props.Selfillum != 1 {
+		t.Errorf("expected $selfillum 1, got %d", props.Selfillum)
+	}
+	if props.AlphaTestReference != 1 {
+		t.Errorf("expected $alphatestreference 1, got %v", props.AlphaTestReference)
+	}
+}
+
+func TestFromKeyValues_AcceptsDocumentOrMaterialRoot(t *testing.T) {
+	doc, err := keyvalues.NewReader(strings.NewReader(`"UnlitGeneric" { "$basetexture" "dev/dev_01" }`)).Read()
+	if err != nil {
+		t.Fatal(err)
+	}
+	material, err := doc.Find("UnlitGeneric")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, kv := range map[string]*keyvalues.KeyValue{"document": doc, "material": material} {
+		t.Run(name, func(t *testing.T) {
+			mat, err := FromKeyValues(kv, NewProperties())
+			if err != nil {
+				t.Fatal(err)
+			}
+			props := mat.(*Properties)
+			if props.ShaderName != "UnlitGeneric" || props.BaseTexture != "dev/dev_01" {
+				t.Errorf("got shader %q, $basetexture %q", props.ShaderName, props.BaseTexture)
+			}
+		})
+	}
+}
+
+func TestFromStream_Empty(t *testing.T) {
+	for name, material := range map[string]string{
+		"no material":    ``,
+		"empty material": `"LightmappedGeneric" {}`,
+		"leaf":           `"LightmappedGeneric" "foo"`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := FromStream(strings.NewReader(material), NewProperties()); !errors.Is(err, ErrorMaterialKeyValuesEmpty) {
+				t.Errorf("expected ErrorMaterialKeyValuesEmpty, got %v", err)
+			}
+		})
+	}
+}
+
+type mapFilesystem map[string]string
+
+func (fs mapFilesystem) GetFile(path string) (io.Reader, error) {
+	if data, ok := fs[path]; ok {
+		return strings.NewReader(data), nil
+	}
+	return nil, fmt.Errorf("%s: not found", path)
+}
+
+func TestFromFilesystem_ResolvesInclude(t *testing.T) {
+	fs := mapFilesystem{
+		"materials/maps/de_test/glass.vmt": `"patch"
+{
+	"include" "materials/glass/base.vmt"
+	"$alpha" "0.5"
+}`,
+		"materials/glass/base.vmt": `"LightmappedGeneric"
+{
+	"$basetexture" "glass/window"
+	"$alpha" "1"
+	"$translucent" 1
+}`,
+	}
+	mat, err := FromFilesystem("maps/de_test/glass", fs, NewProperties())
+	if err != nil {
+		t.Fatal(err)
+	}
+	props := mat.(*Properties)
+	if props.ShaderName != "LightmappedGeneric" {
+		t.Errorf("expected shader LightmappedGeneric, got %q", props.ShaderName)
+	}
+	if props.BaseTexture != "glass/window" || props.Translucent != 1 {
+		t.Errorf("included values missing: $basetexture %q, $translucent %d", props.BaseTexture, props.Translucent)
+	}
+	// Patch only adds keys the included material lacks.
+	if props.Alpha != 1 {
+		t.Errorf("expected $alpha 1 from the included material, got %v", props.Alpha)
 	}
 }
