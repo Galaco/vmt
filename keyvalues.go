@@ -96,7 +96,11 @@ func unmarshalKeyvalues(root *keyvalues.KeyValue, definition Material) (mat Mate
 			isNumber = false
 		}
 		if !isNumber {
-			valueType.Field(i).SetString(text)
+			// The engine reads a number property that isn't a number as 0, so leave it unset rather than failing
+			// the whole material.
+			if valueType.Field(i).Kind() == reflect.String {
+				valueType.Field(i).SetString(text)
+			}
 			continue
 		}
 		switch valueType.Field(i).Kind() {
