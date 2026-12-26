@@ -22,9 +22,12 @@ If there are parameters missing from the standard `Properties` definition, pleas
 ### Usage:
 There are 3 ways to read material definitions using this package:
 
-##### From a github.com/golang-source-engine/filesystem
-This is the recommended solution, as it is the only method of resolving a material that
-uses the `include` property.
+##### From a github.com/galaco/filesystem
+This is the recommended solution, as it is the only method of resolving a patch material
+(one whose shader is `patch`), which names the material it is based on with its `include` key.
+As in the engine, keys in the patch's `insert` block are set on the included material, keys in
+its `replace` block overwrite only keys the included material already has, and patches may be
+chained up to 10 deep.
 ```go
 var fs *filesystem.Filesystem // create this elsewhere
 result := vmt.NewProperties()
@@ -53,6 +56,6 @@ If you've ever used the build-in json package, this should be familiar. See the 
 package foo
 
 type CustomShader struct {
-    MyProperty string `vmt:$myproperty`
+    MyProperty string `vmt:"$myproperty"`
 }
 ```
