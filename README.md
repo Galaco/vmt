@@ -1,6 +1,6 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/galaco/vmt.svg)](https://pkg.go.dev/github.com/galaco/vmt)
 [![Go report card](https://goreportcard.com/badge/github.com/galaco/vmt)](https://goreportcard.com/report/github.com/galaco/vmt)
-[![Test](https://github.com/galaco/vmt/actions/workflows/test.yml/badge.svg)](https://github.com/galaco/vmt/actions/workflows/test.yml)
+[![CI](https://github.com/galaco/vmt/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/galaco/vmt/actions/workflows/ci.yml)
 
 # vmt
 
